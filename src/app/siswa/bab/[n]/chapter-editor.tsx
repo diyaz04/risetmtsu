@@ -9,6 +9,9 @@ import {
   ArrowRight,
   Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
+  ClipboardList,
   Info,
   Loader2,
   Save,
@@ -34,11 +37,77 @@ import {
   hasSubChapterContent,
   parseChapterContent,
   type MultiSectionDoc,
+  type SubChapter,
 } from "@/lib/chapter-structure"
 import { cn } from "@/lib/utils"
 
 type SaveState = "saved" | "dirty" | "saving" | "error"
 const AUTOSAVE_MS = 2000
+
+/** Panel materi panduan per sub-bab dengan daftar konten wajib yang bisa di-expand */
+function GuidancePanel({ sub, wordCount }: { sub: SubChapter; wordCount: number }) {
+  const [open, setOpen] = useState(true)
+
+  return (
+    <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 overflow-hidden">
+      {/* Header selalu tampil */}
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex flex-wrap items-center justify-between gap-2 p-4 text-left hover:bg-emerald-50/60 transition-colors"
+      >
+        <div className="flex items-center gap-2">
+          <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white">
+            Halaman Kerja {sub.code}
+          </span>
+          <h2 className="font-semibold text-foreground text-sm sm:text-base">{sub.title}</h2>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="text-xs text-muted-foreground font-medium">{wordCount} kata</span>
+          <span className="flex items-center gap-1 text-xs font-medium text-emerald-700">
+            <ClipboardList className="size-3.5" />
+            Materi Panduan
+            {open ? <ChevronUp className="size-3.5" /> : <ChevronDown className="size-3.5" />}
+          </span>
+        </div>
+      </button>
+
+      {/* Body expandable */}
+      {open && (
+        <div className="px-4 pb-4 space-y-3 border-t border-emerald-100">
+          {/* Deskripsi singkat */}
+          <p className="text-xs text-muted-foreground pt-3">{sub.description}</p>
+
+          {/* Daftar konten yang wajib ada */}
+          <div className="rounded-lg border border-emerald-200 bg-white p-3.5 space-y-2">
+            <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+              <ClipboardList className="size-3.5" />
+              Konten yang wajib ada di bagian ini:
+            </p>
+            <ul className="space-y-1.5">
+              {sub.requirements.map((req, i) => (
+                <li key={i} className="flex items-start gap-2 text-xs text-emerald-950">
+                  <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">
+                    {i + 1}
+                  </span>
+                  <span className="leading-relaxed">{req}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          {/* Panduan cara penulisan */}
+          <div className="rounded-lg border border-emerald-100 bg-emerald-50/60 p-3 text-xs text-emerald-950">
+            <span className="font-semibold text-emerald-800 flex items-center gap-1.5">
+              <Info className="size-3.5" /> Tips Penulisan:
+            </span>
+            <p className="mt-1 leading-relaxed text-emerald-900">{sub.guidance}</p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 export function ChapterEditor({
   chapterId,
@@ -281,26 +350,7 @@ export function ChapterEditor({
       </div>
 
       {/* Kartu Panduan Sub-Judul Aktif */}
-      <div className="rounded-xl border border-emerald-200/80 bg-emerald-50/40 p-4 space-y-2">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="rounded-md bg-emerald-700 px-2 py-0.5 text-xs font-semibold text-white">
-              Halaman Kerja {activeSub.code}
-            </span>
-            <h2 className="font-semibold text-foreground text-sm sm:text-base">{activeSub.title}</h2>
-          </div>
-          <span className="text-xs text-muted-foreground font-medium">
-            {wordsPerSub[activeSub.id] ?? 0} kata
-          </span>
-        </div>
-        <p className="text-xs text-muted-foreground">{activeSub.description}</p>
-        <div className="rounded-lg border border-emerald-100 bg-white/85 p-3 text-xs text-emerald-950">
-          <span className="font-semibold text-emerald-800 flex items-center gap-1.5">
-            <Info className="size-3.5" /> Panduan Pengisian:
-          </span>
-          <p className="mt-1 leading-relaxed text-emerald-900">{activeSub.guidance}</p>
-        </div>
-      </div>
+      <GuidancePanel sub={activeSub} wordCount={wordsPerSub[activeSub.id] ?? 0} />
 
       {/* Editor Dokumen untuk Sub-Judul ini */}
       <DocEditor

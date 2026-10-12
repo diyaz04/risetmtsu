@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react"
 import type { JSONContent } from "@tiptap/react"
-import { BookOpen, Check, FileText, Info } from "lucide-react"
+import { BookOpen, Check, ClipboardList, FileText, Info } from "lucide-react"
 import { DocEditor } from "@/components/doc-editor"
 import {
   CHAPTER_STRUCTURE,
@@ -111,8 +111,9 @@ export function ChapterViewer({
       ) : activeSub ? (
         <div className="space-y-3">
           {/* Panduan & Keterangan Sub-Judul */}
-          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 p-4 space-y-2">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="rounded-xl border border-emerald-200/70 bg-emerald-50/40 overflow-hidden">
+            {/* Header */}
+            <div className="flex flex-wrap items-center justify-between gap-2 p-4">
               <div className="flex items-center gap-2">
                 <span className="rounded-md bg-emerald-600 px-2 py-0.5 text-xs font-semibold text-white">
                   Sub-Bagian {activeSub.code}
@@ -123,12 +124,33 @@ export function ChapterViewer({
                 {countWordsInDoc(sections[activeSub.id])} kata
               </span>
             </div>
-            <p className="text-xs text-muted-foreground">{activeSub.description}</p>
-            <div className="rounded-lg border border-emerald-100 bg-white/80 p-2.5 text-xs text-emerald-950">
-              <span className="font-semibold text-emerald-800 flex items-center gap-1">
-                <Info className="size-3.5" /> Panduan:
-              </span>
-              <p className="mt-0.5 text-emerald-900">{activeSub.guidance}</p>
+            {/* Body */}
+            <div className="px-4 pb-4 space-y-3 border-t border-emerald-100">
+              <p className="text-xs text-muted-foreground pt-3">{activeSub.description}</p>
+              {/* Checklist konten wajib */}
+              <div className="rounded-lg border border-emerald-200 bg-white p-3 space-y-2">
+                <p className="text-xs font-semibold text-emerald-800 flex items-center gap-1.5">
+                  <ClipboardList className="size-3.5" />
+                  Konten yang wajib ada di bagian ini:
+                </p>
+                <ul className="space-y-1.5">
+                  {activeSub.requirements.map((req, i) => (
+                    <li key={i} className="flex items-start gap-2 text-xs text-emerald-950">
+                      <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-[10px] font-bold text-emerald-800">
+                        {i + 1}
+                      </span>
+                      <span className="leading-relaxed">{req}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              {/* Tips penulisan */}
+              <div className="rounded-lg border border-emerald-100 bg-white/80 p-2.5 text-xs text-emerald-950">
+                <span className="font-semibold text-emerald-800 flex items-center gap-1">
+                  <Info className="size-3.5" /> Panduan:
+                </span>
+                <p className="mt-0.5 text-emerald-900">{activeSub.guidance}</p>
+              </div>
             </div>
           </div>
 

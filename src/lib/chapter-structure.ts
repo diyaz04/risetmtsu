@@ -6,6 +6,8 @@ export type SubChapter = {
   title: string
   description: string
   guidance: string
+  /** Daftar poin konten yang wajib ada di sub-bab ini */
+  requirements: string[]
 }
 
 export type ChapterDef = {
@@ -60,6 +62,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Latar Belakang Masalah",
         description: "Alasan mendasar dan fenomena mengapa topik penelitian ini penting dan menarik untuk diteliti.",
         guidance: "Uraikan fenomena atau permasalahan nyata yang kamu amati, kesenjangan antara harapan dan kenyataan di lingkungan sekitar, serta alasan mendesak mengapa masalah ini layak diteliti.",
+        requirements: [
+          "Gambaran kondisi/fenomena nyata yang melatarbelakangi penelitian (data atau fakta lapangan)",
+          "Kesenjangan (gap) antara kondisi ideal yang diharapkan dengan kondisi nyata saat ini",
+          "Pentingnya masalah tersebut untuk segera diteliti (urgensi penelitian)",
+          "Alasan pemilihan topik ini secara spesifik oleh peneliti",
+          "Kalimat penutup yang memperkenalkan judul/topik penelitian",
+        ],
       },
       {
         id: "rumusan-masalah",
@@ -67,6 +76,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Rumusan Masalah",
         description: "Pertanyaan-pertanyaan penelitian terfokus yang akan dicari jawabannya.",
         guidance: "Tuliskan dalam bentuk kalimat tanya yang jelas, terfokus, dan terarah (biasanya 2-3 butir pertanyaan penelitian menggunakan kata tanya seperti Bagaimana, Mengapa, atau Seberapa besar).",
+        requirements: [
+          "Minimal 2 pertanyaan penelitian yang ditulis dalam bentuk kalimat tanya",
+          "Setiap pertanyaan menggunakan kata tanya (Bagaimana, Mengapa, Seberapa besar, Apa, dll.)",
+          "Setiap pertanyaan fokus, spesifik, dan terukur (tidak terlalu luas)",
+          "Seluruh pertanyaan selaras dengan topik yang dijelaskan di Latar Belakang",
+        ],
       },
       {
         id: "tujuan-penelitian",
@@ -74,6 +89,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Tujuan Penelitian",
         description: "Sasaran target yang ingin dicapai melalui kegiatan riset ini.",
         guidance: "Tuliskan tujuan secara runtut dan sinkron dengan butir-butir rumusan masalah sebelumnya (misal: 'Untuk mengetahui...', 'Untuk mendeskripsikan...').",
+        requirements: [
+          "Jumlah poin tujuan harus sama dengan jumlah rumusan masalah",
+          "Setiap poin diawali dengan kata kerja tujuan: 'Untuk mengetahui...', 'Untuk mendeskripsikan...', 'Untuk menganalisis...'",
+          "Tujuan berkorespondensi langsung (satu-satu) dengan tiap pertanyaan di Rumusan Masalah",
+          "Ditulis dalam kalimat yang jelas, padat, dan terukur",
+        ],
       },
       {
         id: "manfaat-penelitian",
@@ -81,6 +102,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Manfaat Penelitian",
         description: "Kegunaan hasil penelitian bagi siswa, madrasah, masyarakat, dan ilmu pengetahuan.",
         guidance: "Jelaskan manfaat hasil penelitian baik secara teoretis (menambah wawasan ilmu) maupun praktis (bagi siswa, guru, madrasah, atau pembaca).",
+        requirements: [
+          "Manfaat Teoretis: kontribusi pada pengembangan ilmu pengetahuan atau wawasan akademik",
+          "Manfaat Praktis bagi siswa: manfaat langsung yang dirasakan oleh siswa",
+          "Manfaat Praktis bagi guru/madrasah: implikasi bagi tenaga pendidik atau lembaga",
+          "Manfaat bagi masyarakat atau peneliti selanjutnya (jika relevan)",
+        ],
       },
     ],
   },
@@ -95,6 +122,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Kajian Teoretis",
         description: "Definisi, teori, dan konsep para ahli yang mendasari variabel topik penelitian.",
         guidance: "Uraikan pengertian, variabel, konsep, atau teori dari buku, jurnal, atau referensi terpercaya yang relevan dengan topik riset kamu. Cantumkan rujukan sumbernya.",
+        requirements: [
+          "Definisi/pengertian variabel utama penelitian menurut minimal 2 ahli/referensi berbeda",
+          "Teori pendukung yang relevan dengan topik penelitian (bukan hanya definisi kamus)",
+          "Penjelasan hubungan antar variabel berdasarkan teori yang ada",
+          "Setiap kutipan teori disertai nama sumber/penulis dan tahun (contoh: menurut Sugiyono, 2019...)",
+          "Penutup berupa sintesis/rangkuman dari berbagai teori yang dibahas",
+        ],
       },
       {
         id: "penelitian-terdahulu",
@@ -102,6 +136,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Penelitian Terdahulu",
         description: "Ulasan hasil karya atau penelitian sebelumnya yang sejenis sebagai bahan perbandingan.",
         guidance: "Tuliskan ringkasan 1-3 penelitian sejenis yang pernah dilakukan sebelumnya. Sebutkan nama peneliti, judul, temuan penting, serta perbedaannya dengan penelitian kamu saat ini.",
+        requirements: [
+          "Minimal 2 (dua) penelitian terdahulu yang relevan dengan topik penelitianmu",
+          "Setiap penelitian mencantumkan: nama peneliti, tahun, dan judul penelitian",
+          "Ringkasan temuan/hasil penting dari setiap penelitian tersebut",
+          "Perbedaan penelitian terdahulu dengan penelitianmu saat ini (sebagai posisi penelitianmu)",
+          "Relevansi penelitian terdahulu terhadap topik yang kamu teliti",
+        ],
       },
       {
         id: "kerangka-berpikir",
@@ -109,6 +150,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Kerangka Berpikir",
         description: "Alur penalaran logis yang menghubungkan masalah, landasan teori, dan fokus penelitian.",
         guidance: "Jelaskan secara naratif alur logis pemikiranmu: mulai dari identifikasi masalah, dikaji dengan teori pendukung, hingga hipotesis atau harapan jawaban yang akan diuji.",
+        requirements: [
+          "Pengantar yang merangkum inti masalah dari Bab 1 secara singkat",
+          "Kaitan masalah dengan teori-teori yang telah dibahas di Kajian Teoretis",
+          "Alur logis/narasi yang menghubungkan masalah → kajian teori → fokus penelitian",
+          "Simpulan sementara (hipotesis) atau dugaan awal hasil penelitian yang akan dibuktikan",
+          "Bagan/skema kerangka berpikir (opsional, sangat dianjurkan jika memungkinkan)",
+        ],
       },
     ],
   },
@@ -123,6 +171,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Jenis & Pendekatan Penelitian",
         description: "Rancangan dan jenis pendekatan metode ilmiah yang dipilih dalam penelitian.",
         guidance: "Jelaskan apakah riset kamu menggunakan pendekatan kualitatif (deskriptif), kuantitatif (angka/survei), eksperimen sederhana, atau studi pustaka, sertakan alasan pemilihannya.",
+        requirements: [
+          "Jenis penelitian yang digunakan (kualitatif / kuantitatif / campuran / studi pustaka)",
+          "Pendekatan/desain spesifik yang dipilih (deskriptif, survei, eksperimen, studi kasus, dll.)",
+          "Alasan pemilihan jenis dan pendekatan tersebut sesuai dengan tujuan penelitian",
+          "Penjelasan singkat mengapa pendekatan ini paling tepat untuk menjawab Rumusan Masalah",
+        ],
       },
       {
         id: "tempat-waktu",
@@ -130,6 +184,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Waktu & Tempat Penelitian",
         description: "Lokasi pelaksanaan penelitian serta jadwal tahapan riset.",
         guidance: "Sebutkan tempat dilaksanakannya riset (misal: lingkungan MTs KH A Wahab Muhsin, kelas, perpustakaan, desa) beserta jadwal rentang waktu pengerjaan.",
+        requirements: [
+          "Nama tempat/lokasi penelitian secara spesifik (nama sekolah, kelas, ruangan, desa, dll.)",
+          "Alasan pemilihan lokasi tersebut",
+          "Rentang waktu pelaksanaan penelitian (bulan/tahun mulai hingga selesai)",
+          "Tahapan kegiatan penelitian beserta jadwal waktunya (bisa dalam bentuk tabel atau narasi)",
+        ],
       },
       {
         id: "sumber-data",
@@ -137,6 +197,12 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Sumber Data / Subjek Penelitian",
         description: "Pihak narasumber, responden, sampel, atau dokumen yang menjadi sumber informasi.",
         guidance: "Jelaskan siapa yang menjadi subjek penelitian atau narasumber (misal: siswa kelas VII, guru, kepala perpustakaan) atau data dokumen yang diteliti.",
+        requirements: [
+          "Sumber data primer: siapa narasumber/responden/subjek utama penelitian (nama kelompok, jumlah, kelas)",
+          "Sumber data sekunder: dokumen, buku, laporan, atau referensi pendukung (jika ada)",
+          "Teknik penentuan sampel/informan (jika populasi besar): purposive, random, total sampling, dll.",
+          "Jumlah subjek/responden yang dilibatkan dalam penelitian",
+        ],
       },
       {
         id: "teknik-pengumpulan-data",
@@ -144,6 +210,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Teknik Pengumpulan Data",
         description: "Instrumen dan cara yang digunakan untuk menghimpun data di lapangan.",
         guidance: "Jelaskan cara kamu memperoleh data (misalnya melalui kuesioner/angket, wawancara mendalam, observasi langsung, atau studi dokumentasi).",
+        requirements: [
+          "Teknik/metode pengumpulan data yang digunakan (angket, wawancara, observasi, dokumentasi)",
+          "Penjelasan cara pelaksanaan setiap teknik pengumpulan data",
+          "Instrumen yang digunakan (daftar pertanyaan wawancara, lembar angket, lembar observasi, dll.)",
+          "Kisi-kisi atau indikator instrumen (jika menggunakan angket/kuesioner)",
+          "Cara memastikan keabsahan/kevalidan data yang dikumpulkan",
+        ],
       },
       {
         id: "teknik-analisis-data",
@@ -151,6 +224,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Teknik Analisis Data",
         description: "Prosedur pengolahan dan interpretasi data yang telah dikumpulkan.",
         guidance: "Jelaskan tahapan pengolahan data setelah diperoleh (misalnya penyaringan data, perhitungan persentase sederhana, pengelompokan tema, dan penarikan kesimpulan).",
+        requirements: [
+          "Teknik analisis yang digunakan (analisis deskriptif, persentase, tematik, triangulasi, dll.)",
+          "Tahapan pengolahan data: reduksi data → penyajian data → penarikan kesimpulan",
+          "Cara mengecek keabsahan/kebenaran data (triangulasi sumber, member check, dll.)",
+          "Rumus atau formula yang digunakan (jika analisis kuantitatif/persentase)",
+          "Kriteria penilaian/interpretasi hasil analisis (skala kategori: tinggi, sedang, rendah, dll.)",
+        ],
       },
     ],
   },
@@ -165,6 +245,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Hasil Penelitian / Deskripsi Data",
         description: "Sajian fakta, data mentah yang diolah, tabel, grafik, atau rangkuman temuan lapangan.",
         guidance: "Paparkan seluruh data temuan yang telah kamu kumpulkan secara jujur dan sistematis. Bisa dilengkapi tabel distribusi, diagram, kutipan wawancara, atau catatan observasi.",
+        requirements: [
+          "Deskripsi umum kondisi/gambaran tempat/subjek penelitian (profil singkat)",
+          "Paparan data temuan untuk setiap butir Rumusan Masalah secara berurutan",
+          "Penyajian data dalam bentuk tabel, diagram, grafik, atau kutipan wawancara (sesuai jenis data)",
+          "Interpretasi angka/data secara deskriptif (bukan analisis mendalam — itu di sub B)",
+          "Data disajikan secara objektif, apa adanya sesuai temuan lapangan",
+        ],
       },
       {
         id: "pembahasan",
@@ -172,6 +259,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Pembahasan Hasil Penelitian",
         description: "Analisis kritis dan interpretasi makna temuan dikaitkan dengan teori Bab 2 dan rumusan masalah.",
         guidance: "Uraikan mengapa hasil penelitian menunjukkan hal tersebut. Kaitkan temuan lapangan dengan teori para ahli dari Bab 2 dan jawab secara tuntas seluruh Rumusan Masalah dari Bab 1.",
+        requirements: [
+          "Analisis mendalam setiap temuan dikaitkan dengan teori dari Bab 2 (Kajian Teoretis)",
+          "Menjawab secara tuntas setiap butir Rumusan Masalah berdasarkan data dari sub A",
+          "Perbandingan temuan dengan hasil penelitian terdahulu (Bab 2 sub B)",
+          "Penjelasan faktor penyebab atau alasan di balik temuan yang diperoleh",
+          "Penarikan makna/implikasi dari hasil temuan bagi kehidupan nyata",
+        ],
       },
     ],
   },
@@ -186,6 +280,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Kesimpulan",
         description: "Jawaban ringkas, padat, dan jelas atas seluruh rumusan masalah riset.",
         guidance: "Tuliskan poin-poin kesimpulan pokok yang menjawab secara tegas pertanyaan Rumusan Masalah Bab 1 berdasarkan hasil analisis yang diperoleh pada Bab 4.",
+        requirements: [
+          "Jumlah poin kesimpulan harus sama dengan jumlah Rumusan Masalah di Bab 1",
+          "Setiap poin menjawab secara langsung dan tegas masing-masing pertanyaan penelitian",
+          "Ditulis ringkas, padat, dan berbasis data temuan Bab 4 (bukan opini pribadi)",
+          "Tidak boleh memunculkan fakta/data baru yang belum dibahas di Bab 4",
+          "Penulisan menggunakan kalimat pernyataan yang tegas dan pasti",
+        ],
       },
       {
         id: "saran",
@@ -193,6 +294,13 @@ export const CHAPTER_STRUCTURE: Record<number, ChapterDef> = {
         title: "Saran",
         description: "Masukan nyata dan rekomendasi tindak lanjut bagi pihak-pihak terkait.",
         guidance: "Berikan saran yang membangun, realistis, dan dapat ditindaklanjuti bagi siswa, guru, madrasah, atau peneliti selanjutnya berdasarkan hasil temuan penelitian ini.",
+        requirements: [
+          "Saran bagi siswa: tindakan nyata yang bisa dilakukan siswa berdasarkan temuan",
+          "Saran bagi guru/madrasah: rekomendasi kebijakan atau perubahan praktik pembelajaran",
+          "Saran bagi peneliti selanjutnya: aspek yang belum terjawab dan bisa diteliti lebih lanjut",
+          "Setiap saran harus realistis, spesifik, dan dapat ditindaklanjuti secara nyata",
+          "Saran didasarkan pada temuan penelitian (bukan saran umum yang tidak terkait)",
+        ],
       },
     ],
   },
