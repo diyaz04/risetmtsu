@@ -67,3 +67,37 @@ export async function addComment(_prev: FormState, formData: FormData): Promise<
   revalidatePath("/siswa", "layout")
   return { ok: true }
 }
+
+/** Batalkan ACC bab sehingga status menjadi REVISION dan siswa dapat mengedit kembali pekerjaannya. */
+export async function unapproveChapter(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireRole("TEACHER")
+  if (!user.teacher) return { error: "Akun guru belum punya bidang riset" }
+
+  const chapterId = String(formData.get("chapterId") ?? "")
+  const note = String(formData.get("note") ?? "").trim()
+  if (note.length > 5000) return { error: "Catatan terlalu panjang" }
+
+  const chapter = await db.chapter.findUnique({
+    where: { id: chapterId },
+    include: { research: { include: { student: true } } },
+  })
+  if (!chapter || chapter.research.student.teacherId !== user.teacher.id) return { error: "Bab tidak ditemukan" }
+  if (chapter.status !== "APPROVED") return { error: "Bab ini belum disetujui (ACC)" }
+
+  await db.$transaction(async (tx) => {
+    await tx.chapter.update({
+      where: { id: chapterId },
+      data: { status: "REVISION" },
+    })
+    const commentBody = note || "ACC dibatalkan oleh guru pembimbing agar siswa dapat mengedit kembali dokumen ini."
+    await tx.comment.create({
+      data: { chapterId, authorId: user.id, body: commentBody },
+    })
+  })
+
+  revalidatePath("/guru", "layout")
+  revalidatePath("/siswa", "layout")
+  revalidatePath("/admin", "layout")
+  return { ok: true }
+}
+

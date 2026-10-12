@@ -9,7 +9,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { CHAPTER_STATUS_LABEL, CHAPTER_TITLES } from "@/lib/labels"
-import { CommentForm, ReviewPanel } from "./review-panel"
+import { CommentForm, ReviewPanel, UnapproveChapterPanel } from "./review-panel"
 
 export default async function GuruBabPage({ params }: { params: Promise<{ id: string; n: string }> }) {
   const { id, n } = await params
@@ -60,6 +60,18 @@ export default async function GuruBabPage({ params }: { params: Promise<{ id: st
         </p>
       )}
 
+      {chapter.status === "APPROVED" && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-emerald-200 bg-emerald-50/60 p-3.5 text-sm">
+          <div>
+            <p className="font-medium text-emerald-900">Bab ini telah disetujui (ACC)</p>
+            <p className="text-xs text-emerald-700">
+              Siswa tidak bisa mengedit selama berstatus disetujui. Batalkan ACC jika siswa perlu mengedit kembali.
+            </p>
+          </div>
+          <UnapproveChapterPanel chapterId={chapter.id} size="sm" />
+        </div>
+      )}
+
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="min-w-0 order-2 lg:order-1">
           <DocEditor initialContent={chapter.content as JSONContent | null} editable={false} />
@@ -73,6 +85,23 @@ export default async function GuruBabPage({ params }: { params: Promise<{ id: st
               </CardHeader>
               <CardContent>
                 <ReviewPanel chapterId={chapter.id} />
+              </CardContent>
+            </Card>
+          )}
+
+          {chapter.status === "APPROVED" && (
+            <Card className="border-emerald-200 bg-emerald-50/30">
+              <CardHeader>
+                <CardTitle className="text-base text-emerald-950">Bab Sudah di-ACC</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <p className="text-sm text-muted-foreground">
+                  Bab ini telah disetujui. Kamu dapat membatalkan status ACC agar siswa bisa mengedit kembali pekerjaannya.
+                </p>
+                <UnapproveChapterPanel
+                  chapterId={chapter.id}
+                  className="w-full border-rose-300 text-rose-700 hover:bg-rose-50 hover:text-rose-800"
+                />
               </CardContent>
             </Card>
           )}

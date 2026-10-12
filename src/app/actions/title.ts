@@ -88,3 +88,50 @@ export async function reviewTitle(_prev: FormState, formData: FormData): Promise
   revalidatePath("/siswa")
   return { ok: true }
 }
+
+/** Batalkan persetujuan (ACC) judul sehingga siswa dapat mengajukan perbaikan judul. */
+export async function unapproveTitle(_prev: FormState, formData: FormData): Promise<FormState> {
+  const user = await requireRole("TEACHER")
+  if (!user.teacher) return { error: "Akun guru belum punya bidang riset" }
+
+  const submissionId = String(formData.get("submissionId") ?? "")
+  const note = String(formData.get("note") ?? "").trim()
+  if (note.length > 2000) return { error: "Catatan terlalu panjang" }
+
+  const submission = await db.titleSubmission.findUnique({
+    where: { id: submissionId },
+    include: { research: { include: { student: true, chapters: true } } },
+  })
+  if (!submission || submission.research.student.teacherId !== user.teacher.id) {
+    return { error: "Pengajuan tidak ditemukan" }
+  }
+  if (submission.status !== "APPROVED") {
+    return { error: "Judul ini belum disetujui" }
+  }
+
+  const hasApprovedChapter = submission.research.chapters.some((c) => c.status === "APPROVED")
+  if (hasApprovedChapter) {
+    return { error: "Tidak dapat membatalkan ACC judul karena sudah ada bab yang disetujui. Batalkan ACC bab terlebih dahulu." }
+  }
+
+  await db.$transaction(async (tx) => {
+    await tx.titleSubmission.update({
+      where: { id: submissionId },
+      data: {
+        status: "REVISION",
+        teacherNote: note || "ACC judul dibatalkan oleh guru pembimbing agar dapat diperbaiki.",
+        reviewedAt: new Date(),
+      },
+    })
+    await tx.research.update({
+      where: { id: submission.researchId },
+      data: { title: null },
+    })
+  })
+
+  revalidatePath("/guru", "layout")
+  revalidatePath("/siswa", "layout")
+  revalidatePath("/admin", "layout")
+  return { ok: true }
+}
+

@@ -6,7 +6,7 @@ import { ChapterList, Stepper, TitleHistory } from "@/components/research-progre
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
-import { ReviewForm } from "./review-form"
+import { ReviewForm, UnapproveTitleButton } from "./review-form"
 
 export default async function GuruSiswaDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params
@@ -62,9 +62,12 @@ export default async function GuruSiswaDetail({ params }: { params: Promise<{ id
 
       {approved && (
         <section className="space-y-4">
-          <div className="rounded-xl border bg-emerald-50/50 p-4">
-            <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">Judul riset</p>
-            <p className="mt-1 text-lg font-semibold">{approved.title}</p>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border bg-emerald-50/50 p-4">
+            <div>
+              <p className="text-xs font-medium uppercase tracking-wide text-emerald-700">Judul riset</p>
+              <p className="mt-1 text-lg font-semibold">{approved.title}</p>
+            </div>
+            <UnapproveTitleButton submissionId={approved.id} />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h2 className="text-lg font-semibold">Bab Riset</h2>
