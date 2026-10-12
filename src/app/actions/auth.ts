@@ -5,7 +5,7 @@ import { redirect } from "next/navigation"
 import { z } from "zod"
 import { db } from "@/lib/db"
 import { ROLE_HOME, getCurrentUser } from "@/lib/auth"
-import { createSession, destroySession } from "@/lib/session"
+import { createSession, destroySession, readSession } from "@/lib/session"
 
 const schema = z.object({
   username: z.string().trim().min(1, "Username wajib diisi"),
@@ -57,3 +57,61 @@ export async function logout() {
   await destroySession()
   redirect("/login")
 }
+
+/** Admin bertindak sebagai salah satu guru tertentu. */
+export async function impersonateTeacher(teacherUserId: string): Promise<{ error?: string }> {
+  const session = await readSession()
+  if (!session) redirect("/login")
+
+  // Verifikasi pemanggil adalah admin (langsung atau sedang impersonasi)
+  const adminId = session.impersonatorId || (session.role === "ADMIN" ? session.uid : null)
+  if (!adminId) {
+    return { error: "Hanya akun admin yang berhak bertindak sebagai guru" }
+  }
+
+  const adminUser = await db.user.findUnique({ where: { id: adminId } })
+  if (!adminUser || adminUser.role !== "ADMIN") {
+    return { error: "Akses ditolak: bukan admin" }
+  }
+
+  const teacherUser = await db.user.findUnique({
+    where: { id: teacherUserId },
+    include: { teacher: true },
+  })
+  if (!teacherUser || teacherUser.role !== "TEACHER" || !teacherUser.teacher) {
+    return { error: "Akun guru tidak ditemukan" }
+  }
+
+  await createSession({
+    uid: teacherUser.id,
+    role: "TEACHER",
+    name: teacherUser.name,
+    impersonatorId: adminUser.id,
+    impersonatorName: adminUser.name,
+  })
+
+  redirect("/guru")
+}
+
+/** Menghentikan mode impersonasi dan kembali ke akun admin. */
+export async function stopImpersonating() {
+  const session = await readSession()
+  if (!session?.impersonatorId) {
+    redirect("/login")
+  }
+
+  const adminUser = await db.user.findUnique({ where: { id: session.impersonatorId } })
+  if (!adminUser || adminUser.role !== "ADMIN") {
+    await destroySession()
+    redirect("/login")
+  }
+
+  await createSession({
+    uid: adminUser.id,
+    role: "ADMIN",
+    name: adminUser.name,
+  })
+
+  redirect("/admin")
+}
+

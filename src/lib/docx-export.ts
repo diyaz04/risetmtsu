@@ -1,4 +1,5 @@
 import "server-only"
+import { getMergedChapterDoc } from "@/lib/chapter-structure"
 import { LOGO_PNG_BASE64 } from "@/lib/logo-data"
 import {
   AlignmentType,
@@ -273,18 +274,22 @@ function cover(meta: CoverMeta): ISectionOptions {
 }
 
 /** Satu bab saja. */
-export async function buildChapterDocx(content: unknown, title: string) {
+export async function buildChapterDocx(content: unknown, title: string, chapterNumber = 1) {
+  const merged = getMergedChapterDoc(chapterNumber, content)
   const ctx: Ctx = { nextInstance: counter() }
-  const doc = makeDocument(title, [{ properties: pageProps, footers: { default: footer() }, children: bodyOf(content, ctx) }])
+  const doc = makeDocument(title, [{ properties: pageProps, footers: { default: footer() }, children: bodyOf(merged, ctx) }])
   return Packer.toBuffer(doc)
 }
 
 /** Halaman judul + semua bab yang sudah ada isinya, tiap bab mulai di halaman baru. */
-export async function buildResearchDocx(meta: CoverMeta, chapters: { content: unknown }[]) {
+export async function buildResearchDocx(meta: CoverMeta, chapters: { number?: number; content: unknown }[]) {
   const ctx: Ctx = { nextInstance: counter() }
   const sections: ISectionOptions[] = [
     cover(meta),
-    ...chapters.map((c) => ({ properties: pageProps, footers: { default: footer() }, children: bodyOf(c.content, ctx) })),
+    ...chapters.map((c, i) => {
+      const merged = getMergedChapterDoc(c.number ?? (i + 1), c.content)
+      return { properties: pageProps, footers: { default: footer() }, children: bodyOf(merged, ctx) }
+    }),
   ]
   return Packer.toBuffer(makeDocument(meta.title, sections))
 }

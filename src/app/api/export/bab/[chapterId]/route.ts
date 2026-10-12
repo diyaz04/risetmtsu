@@ -15,7 +15,11 @@ export async function GET(_req: Request, { params }: { params: Promise<{ chapter
   const { chapter, meta } = res
   if (!chapter.content) return new Response("Bab ini belum ada isinya", { status: 404 })
 
-  const buffer = await buildChapterDocx(chapter.content, `Bab ${chapter.number} ${CHAPTER_TITLES[chapter.number - 1]}`)
+  const buffer = await buildChapterDocx(
+    chapter.content,
+    `Bab ${chapter.number} ${CHAPTER_TITLES[chapter.number - 1]}`,
+    chapter.number,
+  )
   const name = safeFileName(`Bab-${chapter.number}`, CHAPTER_TITLES[chapter.number - 1], meta.studentName) + ".docx"
   return new Response(new Uint8Array(buffer), {
     headers: {

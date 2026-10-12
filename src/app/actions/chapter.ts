@@ -13,6 +13,19 @@ function textLength(node: Doc): number {
   return (node.text?.length ?? 0) + (node.content?.reduce((n, c) => n + textLength(c), 0) ?? 0)
 }
 
+function totalTextLength(doc: unknown): number {
+  if (!doc || typeof doc !== "object") return 0
+  const obj = doc as Record<string, unknown>
+  if (obj.type === "doc") {
+    return textLength(obj as Doc)
+  }
+  if (obj.type === "multisection" && obj.sections && typeof obj.sections === "object") {
+    const sec = obj.sections as Record<string, Doc>
+    return Object.values(sec).reduce((sum, item) => sum + (item ? textLength(item) : 0), 0)
+  }
+  return 0
+}
+
 async function ownChapter(chapterId: string) {
   const user = await requireRole("STUDENT")
   const chapter = await db.chapter.findUnique({
@@ -25,15 +38,17 @@ async function ownChapter(chapterId: string) {
 
 // Dokumen dikirim sebagai string JSON: objek Tiptap/ProseMirror memakai prototype null,
 // yang tidak bisa diserialisasi Next.js ke server action.
-function validate(raw: string): { error: string } | { doc: Doc } {
+function validate(raw: string): { error: string } | { doc: unknown } {
   if (typeof raw !== "string" || raw.length > MAX_BYTES) return { error: "Dokumen terlalu besar" }
-  let doc: Doc
+  let doc: unknown
   try {
     doc = JSON.parse(raw)
   } catch {
     return { error: "Isi dokumen tidak valid" }
   }
-  if (!doc || doc.type !== "doc") return { error: "Isi dokumen tidak valid" }
+  if (!doc || typeof doc !== "object") return { error: "Isi dokumen tidak valid" }
+  const obj = doc as Record<string, unknown>
+  if (obj.type !== "doc" && obj.type !== "multisection") return { error: "Isi dokumen tidak valid" }
   return { doc }
 }
 
@@ -56,7 +71,7 @@ export async function submitChapter(chapterId: string, content: string): Promise
   if (chapter.status !== "DRAFT" && chapter.status !== "REVISION") return { error: "Bab ini tidak bisa dikirim" }
   const v = validate(content)
   if ("error" in v) return v
-  if (textLength(v.doc) < 50) return { error: "Isi bab terlalu pendek untuk dikirim" }
+  if (totalTextLength(v.doc) < 50) return { error: "Isi bab terlalu pendek untuk dikirim" }
 
   const json = v.doc as Prisma.InputJsonValue
   await db.$transaction([

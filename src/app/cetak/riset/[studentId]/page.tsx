@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation"
-import type { JSONContent } from "@tiptap/react"
 import { PrintView } from "@/components/print-view"
+import { getMergedChapterDoc } from "@/lib/chapter-structure"
 import { loadResearchForExport } from "@/lib/export-access"
 
 export const metadata = { title: "Cetak Riset" }
@@ -17,7 +17,10 @@ export default async function CetakRisetPage({ params }: { params: Promise<{ stu
   return (
     <PrintView
       cover={{ ...res.meta, school: "MTs KH A Wahab Muhsin", year: new Date().getFullYear() }}
-      chapters={res.chapters.map((c) => ({ key: c.id, content: c.content as JSONContent }))}
+      chapters={res.chapters.map((c) => ({
+        key: c.id,
+        content: getMergedChapterDoc(c.number, c.content),
+      }))}
     />
   )
 }

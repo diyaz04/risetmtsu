@@ -6,7 +6,13 @@ import type { Role } from "@prisma/client"
 export const SESSION_COOKIE = "riset_session"
 const MAX_AGE = 60 * 60 * 24 * 7 // 7 hari
 
-export type SessionPayload = { uid: string; role: Role; name: string }
+export type SessionPayload = {
+  uid: string
+  role: Role
+  name: string
+  impersonatorId?: string
+  impersonatorName?: string
+}
 
 function key() {
   const secret = process.env.SESSION_SECRET
@@ -39,7 +45,13 @@ export async function readSession(): Promise<SessionPayload | null> {
   if (!token) return null
   try {
     const { payload } = await jwtVerify(token, key())
-    return { uid: payload.uid as string, role: payload.role as Role, name: payload.name as string }
+    return {
+      uid: payload.uid as string,
+      role: payload.role as Role,
+      name: payload.name as string,
+      impersonatorId: (payload.impersonatorId as string) || undefined,
+      impersonatorName: (payload.impersonatorName as string) || undefined,
+    }
   } catch {
     return null
   }

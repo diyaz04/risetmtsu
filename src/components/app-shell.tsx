@@ -1,6 +1,6 @@
 import Link from "next/link"
-import { KeyRound, LogOut } from "lucide-react"
-import { logout } from "@/app/actions/auth"
+import { ArrowLeft, KeyRound, LogOut } from "lucide-react"
+import { logout, stopImpersonating } from "@/app/actions/auth"
 import { Logo } from "@/components/logo"
 import { NavLinks, type NavItem } from "@/components/nav-links"
 import { Button } from "@/components/ui/button"
@@ -12,14 +12,40 @@ export function AppShell({
   userName,
   nav,
   children,
+  impersonatorName,
 }: {
   roleLabel: string
   userName: string
   nav: NavItem[]
   children: React.ReactNode
+  impersonatorName?: string
 }) {
   return (
     <div className="min-h-screen bg-white">
+      {impersonatorName && (
+        <div className="border-b bg-amber-500 px-4 py-2 text-white shadow-xs">
+          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+            <div className="flex items-center gap-2">
+              <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-amber-600 text-xs font-bold">
+                !
+              </span>
+              <span>
+                Mode Impersonasi: Anda sedang bertindak sebagai <strong>{userName}</strong> ({roleLabel}) · Admin:{" "}
+                <strong>{impersonatorName}</strong>
+              </span>
+            </div>
+            <form action={stopImpersonating}>
+              <Button
+                type="submit"
+                size="sm"
+                className="h-7 bg-white text-xs font-semibold text-amber-900 shadow-xs hover:bg-amber-100"
+              >
+                <ArrowLeft className="mr-1 size-3.5" /> Kembali ke Admin
+              </Button>
+            </form>
+          </div>
+        </div>
+      )}
       {/* di HP header ikut tergulung; toolbar editor yang menempel di atas */}
       <header className="z-10 border-b bg-white/90 backdrop-blur sm:sticky sm:top-0">
         <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:gap-6">

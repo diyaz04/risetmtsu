@@ -6,6 +6,7 @@ import { db } from "@/lib/db"
 import { FIELDS, FIELD_LABEL, FIELD_TONE } from "@/lib/labels"
 import { summarize } from "@/lib/progress"
 import { cn } from "@/lib/utils"
+import { ActAsGuruMenu } from "./act-as-guru-menu"
 
 export default async function AdminDashboard() {
   const [students, teachers] = await Promise.all([
@@ -22,8 +23,24 @@ export default async function AdminDashboard() {
       },
       relationLoadStrategy: "join",
     }),
-    db.teacherProfile.findMany({ select: { field: true } }),
+    db.teacherProfile.findMany({
+      include: {
+        user: { select: { id: true, name: true, username: true } },
+        _count: { select: { students: true } },
+      },
+      orderBy: { user: { name: "asc" } },
+      relationLoadStrategy: "join",
+    }),
   ])
+
+  const teacherItems = teachers.map((t) => ({
+    id: t.id,
+    userId: t.user.id,
+    name: t.user.name,
+    username: t.user.username,
+    field: t.field,
+    studentCount: t._count.students,
+  }))
 
   const rows = students.map((s) => ({
     field: s.field,
@@ -56,9 +73,12 @@ export default async function AdminDashboard() {
 
   return (
     <div className="space-y-8">
-      <div>
-        <h1 className="text-2xl font-semibold">Dashboard Admin</h1>
-        <p className="text-sm text-muted-foreground">Ringkasan seluruh riset MTs KH A Wahab Muhsin</p>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-semibold">Dashboard Admin</h1>
+          <p className="text-sm text-muted-foreground">Ringkasan seluruh riset MTs KH A Wahab Muhsin</p>
+        </div>
+        <ActAsGuruMenu teachers={teacherItems} />
       </div>
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">

@@ -31,6 +31,7 @@ type Props = {
   onChange?: (json: JSONContent, wordCount: number) => void
   /** hanya kertas (tanpa bingkai & latar), untuk tampilan cetak */
   bare?: boolean
+  headerBanner?: React.ReactNode
 }
 
 function countWords(text: string) {
@@ -182,7 +183,7 @@ function Toolbar({ editor }: { editor: Editor }) {
   )
 }
 
-export function DocEditor({ initialContent, editable, onChange, bare }: Props) {
+export function DocEditor({ initialContent, editable, onChange, bare, headerBanner }: Props) {
   const editor = useEditor({
     immediatelyRender: false, // hindari mismatch SSR
     editable,
@@ -207,6 +208,7 @@ export function DocEditor({ initialContent, editable, onChange, bare }: Props) {
   if (bare) {
     return (
       <div className="paper-doc mx-auto">
+        {headerBanner}
         <EditorContent editor={editor} />
       </div>
     )
@@ -217,6 +219,7 @@ export function DocEditor({ initialContent, editable, onChange, bare }: Props) {
       {editable && <Toolbar editor={editor} />}
       <div className="overflow-x-auto bg-muted/60 px-2 py-3 sm:px-6 sm:py-6">
         <div className="paper-doc mx-auto">
+          {headerBanner}
           <EditorContent editor={editor} />
         </div>
       </div>

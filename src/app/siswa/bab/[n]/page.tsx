@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation"
 import type { JSONContent } from "@tiptap/react"
 import { ArrowLeft } from "lucide-react"
 import { StatusBadge } from "@/components/status-badge"
+import { CHAPTER_STRUCTURE } from "@/lib/chapter-structure"
 import { requireRole } from "@/lib/auth"
 import { db } from "@/lib/db"
 import { CHAPTER_STATUS_LABEL, CHAPTER_TITLES } from "@/lib/labels"
@@ -26,6 +27,7 @@ export default async function BabPage({ params }: { params: Promise<{ n: string 
   if (!chapter || chapter.status === "LOCKED") redirect("/siswa")
 
   const editable = chapter.status === "DRAFT" || chapter.status === "REVISION"
+  const chapterDef = CHAPTER_STRUCTURE[number]
 
   return (
     <div className="space-y-5">
@@ -39,6 +41,9 @@ export default async function BabPage({ params }: { params: Promise<{ n: string 
           </h1>
           <StatusBadge status={chapter.status} label={CHAPTER_STATUS_LABEL[chapter.status]} />
         </div>
+        {chapterDef && (
+          <p className="text-sm text-muted-foreground">{chapterDef.description}</p>
+        )}
         {chapter.content && <ExportButtons chapterId={chapter.id} className="pt-1" />}
       </div>
 
@@ -75,7 +80,8 @@ export default async function BabPage({ params }: { params: Promise<{ n: string 
 
       <ChapterEditor
         chapterId={chapter.id}
-        initialContent={chapter.content as JSONContent | null}
+        chapterNumber={number}
+        initialContent={chapter.content}
         editable={editable}
       />
     </div>

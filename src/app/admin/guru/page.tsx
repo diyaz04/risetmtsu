@@ -93,7 +93,7 @@ export default async function AdminGuruPage() {
                 </TableCell>
                 <TableCell className="hidden sm:table-cell">{t._count.students}</TableCell>
                 <TableCell>
-                  <UserRowActions userId={t.userId} name={t.user.name} />
+                  <UserRowActions userId={t.userId} name={t.user.name} isTeacher />
                 </TableCell>
               </TableRow>
             ))}

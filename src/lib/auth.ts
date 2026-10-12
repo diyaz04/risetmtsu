@@ -23,10 +23,10 @@ export const getCurrentUser = cache(async () => {
 })
 
 export async function requireRole(role: Role) {
-  const user = await getCurrentUser()
+  const [session, user] = await Promise.all([readSession(), getCurrentUser()])
   if (!user) redirect("/login")
   if (user.role !== role) redirect(ROLE_HOME[user.role])
-  // akun baru / hasil reset wajib mengganti password dulu
-  if (user.mustChangePassword) redirect("/ganti-password")
+  // akun baru / hasil reset wajib mengganti password dulu (kecuali sedang di-impersonate oleh admin)
+  if (user.mustChangePassword && !session?.impersonatorId) redirect("/ganti-password")
   return user
 }

@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation"
-import type { JSONContent } from "@tiptap/react"
 import { PrintView } from "@/components/print-view"
+import { getMergedChapterDoc } from "@/lib/chapter-structure"
 import { loadChapterForExport } from "@/lib/export-access"
 
 export const metadata = { title: "Cetak Bab" }
@@ -14,5 +14,6 @@ export default async function CetakBabPage({ params }: { params: Promise<{ chapt
   }
   if (!res.chapter.content) notFound()
 
-  return <PrintView chapters={[{ key: res.chapter.id, content: res.chapter.content as JSONContent }]} />
+  const merged = getMergedChapterDoc(res.chapter.number, res.chapter.content)
+  return <PrintView chapters={[{ key: res.chapter.id, content: merged }]} />
 }

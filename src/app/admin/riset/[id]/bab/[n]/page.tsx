@@ -3,10 +3,11 @@ import { ExportButtons } from "@/components/export-buttons"
 import { notFound } from "next/navigation"
 import type { JSONContent } from "@tiptap/react"
 import { ArrowLeft } from "lucide-react"
-import { DocEditor } from "@/components/doc-editor"
+import { ChapterViewer } from "@/components/chapter-viewer"
 import { StatusBadge } from "@/components/status-badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { db } from "@/lib/db"
+import { CHAPTER_STRUCTURE } from "@/lib/chapter-structure"
 import { CHAPTER_STATUS_LABEL, CHAPTER_TITLES } from "@/lib/labels"
 
 export default async function AdminBabPage({ params }: { params: Promise<{ id: string; n: string }> }) {
@@ -39,6 +40,9 @@ export default async function AdminBabPage({ params }: { params: Promise<{ id: s
           </h1>
           <StatusBadge status={chapter.status} label={CHAPTER_STATUS_LABEL[chapter.status]} />
         </div>
+        {CHAPTER_STRUCTURE[number]?.description && (
+          <p className="text-sm text-muted-foreground">{CHAPTER_STRUCTURE[number].description}</p>
+        )}
         {chapter.content && <ExportButtons chapterId={chapter.id} className="pt-1" />}
         {chapter.submittedAt && (
           <p className="text-sm text-muted-foreground">
@@ -50,7 +54,7 @@ export default async function AdminBabPage({ params }: { params: Promise<{ id: s
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="order-2 min-w-0 lg:order-1">
-          <DocEditor initialContent={chapter.content as JSONContent | null} editable={false} />
+          <ChapterViewer chapterNumber={number} rawContent={chapter.content} />
         </div>
         <aside className="order-1 lg:order-2">
           <Card>

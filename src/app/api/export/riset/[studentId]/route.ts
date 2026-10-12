@@ -15,7 +15,7 @@ export async function GET(_req: Request, { params }: { params: Promise<{ student
 
   const buffer = await buildResearchDocx(
     { ...res.meta, school: "MTs KH A Wahab Muhsin", year: new Date().getFullYear() },
-    res.chapters.map((c) => ({ content: c.content })),
+    res.chapters.map((c) => ({ number: c.number, content: c.content })),
   )
   const name = safeFileName("Riset", res.meta.studentName) + ".docx"
   return new Response(new Uint8Array(buffer), {
